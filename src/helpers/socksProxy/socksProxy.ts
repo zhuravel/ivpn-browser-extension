@@ -7,7 +7,7 @@ import {
   ProxyInfoMap,
   ProxyInfo,
 } from '@/helpers/socksProxy/socksProxy.types';
-import { ConnCheckConfig, DEFAULT_CONFIG } from '@/helpers/config';
+import { GEO_LOOKUP_URL, SERVERS_API_URL, STATS_API_URL } from '@/helpers/config';
 import { checkDomain } from '@/helpers/domain';
 import { getRandomSessionProxy } from '@/helpers/socksProxy/getRandomSessionProxy';
 import { getActiveTabDetails } from '@/helpers/tabs';
@@ -18,7 +18,6 @@ import { getActiveTabDetails } from '@/helpers/tabs';
 export const handleProxyRequest = async (details: browser.proxy._OnRequestDetails) => {
   try {
     const {
-      connCheckConfig,
       excludedHosts,
       globalProxy,
       globalProxyDetails,
@@ -49,9 +48,15 @@ export const handleProxyRequest = async (details: browser.proxy._OnRequestDetail
       return { type: 'direct' };
     }
 
-    // 3. When the request if a conncheck/DNS check originating from the extension,
-    // we want to use the same proxy as the active tab, to get a consistent conncheck result
-    if (isExtConnCheck(details, connCheckConfig)) {
+    // 3. The extension's own request for the server list never goes through a proxy:
+    // the list is what repairs a stored proxy whose address has changed
+    if (isExtListRequest(details)) {
+      return { type: 'direct' };
+    }
+
+    // 4. When the request is a connection check originating from the extension,
+    // we want to use the same proxy as the active tab, to get a consistent connection check result
+    if (isExtConnCheck(details)) {
       return getProxyForExtensionConnectionCheck(
         isGlobalProxyEnabled,
         globalProxy,
@@ -62,13 +67,13 @@ export const handleProxyRequest = async (details: browser.proxy._OnRequestDetail
       );
     }
 
-    // 4. Check for random proxy mode
+    // 5. Check for random proxy mode
     // For now, overrides all other proxy settings
     if (randomProxyMode) {
       return getRandomSessionProxy(domain);
     }
 
-    // 5. Check domain/subdomain level
+    // 6. Check domain/subdomain level
     if (isDomainExcluded) {
       return { type: 'direct' };
     }
@@ -77,17 +82,17 @@ export const handleProxyRequest = async (details: browser.proxy._OnRequestDetail
       return hostProxies[currentDomain];
     }
 
-    // 5b. Fallback to parent domain for subdomains (e.g., www.reddit.com -> reddit.com)
+    // 6b. Fallback to parent domain for subdomains (e.g., www.reddit.com -> reddit.com)
     if (isParentDomainProxied && isParentProxyEnabled) {
       return hostProxies[domain];
     }
 
-    // 6. Check global proxy
+    // 7. Check global proxy
     if (isGlobalProxyEnabled) {
       return globalProxy;
     }
 
-    // 7. Default: no proxy
+    // 8. Default: no proxy
     return { type: 'direct' };
   } catch (error) {
     console.log(error);
@@ -95,7 +100,6 @@ export const handleProxyRequest = async (details: browser.proxy._OnRequestDetail
 };
 
 async function getLocalStorageItems(): Promise<{
-  connCheckConfig: ConnCheckConfig;
   excludedHosts: string[];
   globalProxy: ProxyInfo;
   globalProxyDetails: ProxyDetails;
@@ -104,7 +108,6 @@ async function getLocalStorageItems(): Promise<{
   randomProxyMode: boolean;
 }> {
   const data = await browser.storage.local.get([
-    'connCheckConfig',
     'excludedHosts',
     'globalProxy',
     'globalProxyDetails',
@@ -114,7 +117,6 @@ async function getLocalStorageItems(): Promise<{
   ]);
 
   return {
-    connCheckConfig: JSON.parse(data.connCheckConfig),
     excludedHosts: JSON.parse(data.excludedHosts),
     globalProxy: JSON.parse(data.globalProxy),
     globalProxyDetails: JSON.parse(data.globalProxyDetails),
@@ -145,19 +147,14 @@ const getCurrentHost = (details: RequestDetails) => {
   return new URL(details.url).hostname;
 };
 
-export const isExtConnCheck = (
-  details: RequestDetails,
-  config: ConnCheckConfig = DEFAULT_CONFIG,
-): boolean => {
-  const isExtensionRequest = Boolean(details.documentUrl?.startsWith('moz-extension://'));
-  const isConnCheck =
-    details.url === `${config.ipv4_url}/json` || details.url === `${config.ipv6_url}/json`;
-  const isDNSCheck =
-    checkDomain(details.url).domain === 'mullvad.net' &&
-    details.url.endsWith(`${config.dns_leak_domain}/`);
+const isExtensionRequest = (details: RequestDetails): boolean =>
+  Boolean(details.documentUrl?.startsWith('moz-extension://'));
 
-  return isExtensionRequest && (isConnCheck || isDNSCheck);
-};
+export const isExtConnCheck = (details: RequestDetails): boolean =>
+  isExtensionRequest(details) && details.url === GEO_LOOKUP_URL;
+
+export const isExtListRequest = (details: RequestDetails): boolean =>
+  isExtensionRequest(details) && [STATS_API_URL, SERVERS_API_URL].includes(details.url);
 
 export const isLocalOrReservedIP = (hostname: string) => {
   //Parse with `tldts` to normalize the host (it strips the brackets for IPv6 and lowercases),
@@ -209,9 +206,11 @@ const getProxyForExtensionConnectionCheck = async (
     return isGlobalProxyEnabled ? globalProxy : { type: 'direct' };
   }
 
-  // b) If random proxy mode is enabled, we need to check for the current tab's proxy
+  // b) If random proxy mode is enabled, we need to check for the current tab's proxy.
+  // Page requests are keyed by the registrable domain (see handleProxyRequest), so use
+  // the same key here, or a tab on a subdomain would be checked through another proxy
   if (randomProxyMode) {
-    return getRandomSessionProxy(tabDomain);
+    return getRandomSessionProxy(domain);
   }
 
   // c) If current tab domain is excluded, connection is direct

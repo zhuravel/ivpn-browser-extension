@@ -14,7 +14,7 @@ describe('Cities', () => {
         city: 'Narnium',
         countryCode: 'na',
       } as Location,
-      ipv4_address: '127.0.0.1',
+      proxyHost: '127.0.0.1',
       port: 1,
     } as SocksProxy;
     const { location, ...clickedProxy } = proxy;
@@ -59,7 +59,7 @@ describe('Cities', () => {
         city: 'Narnium',
         countryCode: 'na',
       } as Location,
-      ipv4_address: '127.0.0.1',
+      proxyHost: '127.0.0.1',
       port: 1,
     } as SocksProxy;
     const proxy1: SocksProxy = {
@@ -69,7 +69,7 @@ describe('Cities', () => {
         city: 'Nora',
         countryCode: 'na',
       } as Location,
-      ipv4_address: '127.0.0.2',
+      proxyHost: '127.0.0.2',
       port: 2,
     } as SocksProxy;
 

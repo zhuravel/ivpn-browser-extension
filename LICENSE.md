@@ -1,5 +1,6 @@
-Mullvad Browser Extension as a whole is presently Licensed GPL v3+, except for the parts specified
-below:
+This program is a modified version of the Mullvad Browser Extension
+(https://github.com/mullvad/browser-extension) by Mullvad VPN AB, modified in December 2026 to work
+with IVPN. It is licensed GPL v3+ as a whole, except for the parts specified below:
 
 - Open Sans | [Apache License, Version 2.0](http://www.apache.org/licenses/LICENSE-2.0)
 - Source Sans Pro |

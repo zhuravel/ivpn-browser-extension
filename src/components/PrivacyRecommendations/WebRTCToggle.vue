@@ -2,8 +2,6 @@
 import { ref, watchEffect } from 'vue';
 import { NCard, NSwitch, NTooltip } from 'naive-ui';
 
-import Button from '@/components/Buttons/Button.vue';
-import ExternalLinkIconLabel from '@/components/ExternalLinkIconLabel.vue';
 import IconLabel from '@/components/IconLabel.vue';
 
 import useWebRtc from '@/composables/useWebRtc';
@@ -30,14 +28,10 @@ watchEffect(() => {
 
     <div class="py-4 flex items-center">
       <IconLabel
-        text="If a webRTC leak is reported, read the guide before disabling it."
+        text="Disabling WebRTC can break audio and video calls on some websites."
         type="info"
       />
     </div>
-
-    <Button href="https://mullvad.net/en/help/webrtc/" target="_blank" rel="noopener noreferrer">
-      <ExternalLinkIconLabel text="Read the guide" />
-    </Button>
   </n-card>
 </template>
 

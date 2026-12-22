@@ -12,7 +12,7 @@ import { updateCurrentTabProxyBadge } from '@/helpers/proxyBadge';
 import { reloadGlobalProxiedTabs, reloadMatchingTabs } from '@/helpers/tabs';
 import { checkDomain } from '@/helpers/domain';
 import { getTargetHost } from '@/helpers/socksProxy/getTargetHost';
-import { baseConfig, socksIp } from '@/helpers/socksProxy/constants';
+import { baseConfig, defaultProxyHost } from '@/helpers/socksProxy/constants';
 
 import useActiveTab from '@/composables/useActiveTab';
 import useConnectionStatus from '@/composables/useConnection/useConnectionStatus';
@@ -178,11 +178,11 @@ const setGlobalProxy = ({
   countryCode,
   city,
   hostname,
-  ipv4_address,
+  proxyHost,
   port = baseConfig.port,
 }: ProxyOperationArgs) => {
   const newGlobalProxy: ProxyInfo = {
-    host: ipv4_address,
+    host: proxyHost,
     port: port || 1080,
     proxyDNS: baseConfig.proxyDNS,
     type: ProxyInfoType.socks,
@@ -213,13 +213,13 @@ const setCustomProxy = (
     countryCode,
     city,
     hostname,
-    ipv4_address,
+    proxyHost,
     port = baseConfig.port,
   }: Partial<ProxyOperationArgs>,
   host: string,
 ) => {
   const newHostProxy: ProxyInfo = {
-    host: ipv4_address || socksIp,
+    host: proxyHost || defaultProxyHost,
     port: port!,
     proxyDNS: baseConfig.proxyDNS,
     type: ProxyInfoType.socks,

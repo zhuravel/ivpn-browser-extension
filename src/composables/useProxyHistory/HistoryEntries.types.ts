@@ -3,7 +3,7 @@ export type HistoryEntryDetails = {
   countryCode: string;
   city: string;
   hostname: string;
-  ipv4_address?: string;
+  proxyHost?: string;
 };
 
 export type HistoryEntry = { count: number; timestamp: number } & HistoryEntryDetails;

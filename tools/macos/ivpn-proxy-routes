@@ -1,0 +1,164 @@
+#!/bin/bash
+# ivpn-proxy-routes: keeps routes to IVPN's SOCKS5 proxies on IVPN's own tunnel.
+#
+# IVPN's proxies live at private addresses in 10.1.0.0/16 that only answer inside
+# the IVPN tunnel. When another VPN on the Mac claims a route that covers those
+# addresses (for example a company network that routes 10.0.0.0/15), requests to
+# the proxies go to that VPN and time out. This script adds one host route per
+# proxy address, on IVPN's WireGuard interface, each time IVPN connects. macOS
+# removes the routes by itself when the interface goes away.
+#
+# It changes nothing else: no settings of any VPN, no DNS, no firewall.
+#
+# Usage: ivpn-proxy-routes [--once] [--dry-run]
+#   --once     check once and exit (default: stay and watch the routing table)
+#   --dry-run  print the route commands instead of running them (needs no root)
+
+set -u
+PATH=/usr/bin:/bin:/usr/sbin:/sbin
+
+API_URL='https://api.ivpn.net/v5/servers.json'
+WIREGUARD='/Applications/IVPN.app/Contents/MacOS/WireGuard/wireguard-go'
+LOCAL_PROXY='10.1.0.1' # the proxy of the server you are connected to
+STATE_DIR='/var/db/ivpn-proxy-routes'
+
+once=0
+dry=0
+for arg in "$@"; do
+  case "$arg" in
+    --once) once=1 ;;
+    --dry-run) dry=1 ;;
+    *)
+      echo "usage: ivpn-proxy-routes [--once] [--dry-run]" >&2
+      exit 64
+      ;;
+  esac
+done
+
+if [ "$dry" = 1 ]; then
+  STATE_DIR="${TMPDIR:-/tmp}/ivpn-proxy-routes.$(id -u)"
+elif [ "$(id -u)" != 0 ]; then
+  echo "ivpn-proxy-routes: run as root, or with --dry-run" >&2
+  exit 77
+fi
+mkdir -p "$STATE_DIR" || exit 1
+LIST="$STATE_DIR/servers.json"
+
+log() {
+  echo "$(date '+%Y-%m-%d %H:%M:%S') $*"
+}
+
+# The interface of IVPN's WireGuard tunnel, or nothing when IVPN is not connected.
+ivpn_interface() {
+  local iface
+  iface=$(ps -axo command= | awk -v wg="$WIREGUARD" 'index($0, wg) == 1 { print $NF; exit }')
+  case "$iface" in
+    utun[0-9]*) ;;
+    *) return 1 ;;
+  esac
+  ifconfig "$iface" 2>/dev/null | grep -q 'inet ' || return 1
+  echo "$iface"
+}
+
+# Refresh the cached server list when it is missing or older than a day.
+refresh_list() {
+  if [ -s "$LIST" ] && [ -z "$(find "$LIST" -mtime +0 2>/dev/null)" ]; then
+    return 0
+  fi
+  local tmp="$LIST.tmp"
+  if curl -fsS -m 20 -o "$tmp" "$API_URL" 2>/dev/null && grep -q '"dns_name"' "$tmp"; then
+    mv -f "$tmp" "$LIST"
+  else
+    rm -f "$tmp"
+  fi
+  [ -s "$LIST" ]
+}
+
+# The proxy host names: socks5.<dns_name> for every server in the list.
+proxy_names() {
+  grep -oE '"dns_name": *"[a-z0-9-]+\.gw\.ivpn\.net"' "$LIST" |
+    sed -E 's/.*"([a-z0-9-]+\.gw\.ivpn\.net)"/socks5.\1/' | sort -u
+}
+
+resolve() {
+  dscacheutil -q host -a name "$1" 2>/dev/null | awk '/^ip_address:/ { print $2; exit }'
+}
+
+route_interface() {
+  route -n get "$1" 2>/dev/null | awk '/interface:/ { print $2; exit }'
+}
+
+# Point one address at the interface. Prints "changed" when it had to.
+ensure_route() {
+  local ip="$1" iface="$2"
+  # Never route anything outside IVPN's proxy range, whatever DNS answers.
+  case "$ip" in
+    10.1.*.*) ;;
+    *) return 0 ;;
+  esac
+  echo "$ip" | grep -qE '^10\.1\.[0-9]{1,3}\.[0-9]{1,3}$' || return 0
+  [ "$(route_interface "$ip")" = "$iface" ] && return 0
+  if [ "$dry" = 1 ]; then
+    echo "would run: route -n delete -host $ip; route -n add -host $ip -interface $iface"
+  else
+    route -n delete -host "$ip" >/dev/null 2>&1
+    route -n add -host "$ip" -interface "$iface" >/dev/null 2>&1 || return 0
+  fi
+  echo changed
+}
+
+# Returns 0 when every name resolved, 1 when some did not (worth another try).
+ensure_all() {
+  local iface="$1" changed=0 missing=0 total=0 name ip
+  [ -n "$(ensure_route "$LOCAL_PROXY" "$iface")" ] && changed=$((changed + 1))
+  if refresh_list; then
+    for name in $(proxy_names); do
+      total=$((total + 1))
+      ip=$(resolve "$name")
+      if [ -z "$ip" ]; then
+        missing=$((missing + 1))
+        continue
+      fi
+      [ -n "$(ensure_route "$ip" "$iface")" ] && changed=$((changed + 1))
+    done
+  else
+    log "no server list yet (the API did not answer and there is no cached copy)"
+    return 1
+  fi
+  if [ "$changed" -gt 0 ] || [ "$missing" -gt 0 ]; then
+    log "$iface: $changed route(s) set, $total proxy names, $missing did not resolve"
+  fi
+  [ "$missing" = 0 ]
+}
+
+done_for=''
+check() {
+  local iface
+  iface=$(ivpn_interface) || {
+    done_for=''
+    return 0
+  }
+  if [ "$iface" = "$done_for" ] && [ "$(route_interface "$LOCAL_PROXY")" = "$iface" ]; then
+    return 0
+  fi
+  for _ in 1 2 3 4 5; do
+    ensure_all "$iface" && break
+    [ "$dry" = 1 ] && break
+    sleep 5
+    iface=$(ivpn_interface) || return 0
+  done
+  done_for="$iface"
+}
+
+check
+[ "$once" = 1 ] && exit 0
+
+# Wake up on every change of the routing table, wait until it is quiet for two
+# seconds, then check again. When the monitor ends, exit: launchd starts us again.
+route -n monitor | while IFS= read -r _; do
+  lines=0
+  while IFS= read -r -t 2 _ && [ "$lines" -lt 500 ]; do
+    lines=$((lines + 1))
+  done
+  check
+done

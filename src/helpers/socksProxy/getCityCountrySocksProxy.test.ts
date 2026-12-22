@@ -4,21 +4,21 @@ import getCityCountrySocksProxy from '@/helpers/socksProxy/getCityCountrySocksPr
 import { Country } from '@/helpers/socksProxy/socksProxies.types';
 
 const gothenburgProxies = [
-  { hostname: 'se3-wg.socks5.mullvad.net', port: 1080, location: { countryCode: 'se' } },
-  { hostname: 'se5-wg.socks5.mullvad.net', port: 1080, location: { countryCode: 'se' } },
-  { hostname: 'se9-wg.socks5.mullvad.net', port: 1080, location: { countryCode: 'se' } },
+  { hostname: 'socks5.se3.gw.ivpn.net', port: 1080, location: { countryCode: 'se' } },
+  { hostname: 'socks5.se5.gw.ivpn.net', port: 1080, location: { countryCode: 'se' } },
+  { hostname: 'socks5.se9.gw.ivpn.net', port: 1080, location: { countryCode: 'se' } },
 ];
 
 const malmoProxies = [
-  { hostname: 'se1-wg.socks5.mullvad.net', port: 1080, location: { countryCode: 'se' } },
-  { hostname: 'se4-wg.socks5.mullvad.net', port: 1080, location: { countryCode: 'se' } },
+  { hostname: 'socks5.se1.gw.ivpn.net', port: 1080, location: { countryCode: 'se' } },
+  { hostname: 'socks5.se4.gw.ivpn.net', port: 1080, location: { countryCode: 'se' } },
 ];
 
 const stockholmProxies = [
-  { hostname: 'se2-wg.socks5.mullvad.net', port: 1080, location: { countryCode: 'se' } },
-  { hostname: 'se6-wg.socks5.mullvad.net', port: 1080, location: { countryCode: 'se' } },
-  { hostname: 'se7-wg.socks5.mullvad.net', port: 1080, location: { countryCode: 'se' } },
-  { hostname: 'se8-wg.socks5.mullvad.net', port: 1080, location: { countryCode: 'se' } },
+  { hostname: 'socks5.se2.gw.ivpn.net', port: 1080, location: { countryCode: 'se' } },
+  { hostname: 'socks5.se6.gw.ivpn.net', port: 1080, location: { countryCode: 'se' } },
+  { hostname: 'socks5.se7.gw.ivpn.net', port: 1080, location: { countryCode: 'se' } },
+  { hostname: 'socks5.se8.gw.ivpn.net', port: 1080, location: { countryCode: 'se' } },
 ];
 
 const mockSocksProxies = [

@@ -20,10 +20,10 @@ const onClickProxy = (proxy: SocksProxy) => {
   const {
     location: { country, countryCode, city },
     hostname,
-    ipv4_address,
+    proxyHost,
     port,
   } = proxy;
-  setProxy({ country, countryCode, city, hostname, ipv4_address, port });
+  setProxy({ country, countryCode, city, hostname, proxyHost, port });
 };
 </script>
 

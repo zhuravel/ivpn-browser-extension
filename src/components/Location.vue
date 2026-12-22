@@ -30,24 +30,24 @@ export type SetProxyProps = {
   countryCode: string;
   city: string;
   hostname: string;
-  ipv4_address: string;
+  proxyHost: string;
   port?: number;
 };
 
 export type setRandomCountryOrCityProxyProps = { country: string; city?: string };
 
-const setProxy = ({ country, countryCode, city, hostname, ipv4_address, port }: SetProxyProps) => {
-  storeSocksProxyUsage({ country, countryCode, city, hostname, ipv4_address });
+const setProxy = ({ country, countryCode, city, hostname, proxyHost, port }: SetProxyProps) => {
+  storeSocksProxyUsage({ country, countryCode, city, hostname, proxyHost });
   toggleLocations();
 
   if (customProxySelect.value) {
     setCustomProxy(
-      { country, countryCode, city, hostname, ipv4_address, port },
+      { country, countryCode, city, hostname, proxyHost, port },
       customProxyHost.value,
     );
     customProxyHost.value = '';
   } else {
-    setGlobalProxy({ country, countryCode, city, hostname, ipv4_address, port });
+    setGlobalProxy({ country, countryCode, city, hostname, proxyHost, port });
   }
   updateCurrentTabProxyBadge();
   clearFilter();
@@ -57,19 +57,19 @@ const setRandomCountryOrCityProxy = ({
   country,
   city: selectedCity,
 }: setRandomCountryOrCityProxyProps) => {
-  const { countryCode, city, hostname, ipv4_address, port } = getCityCountrySocksProxy({
+  const { countryCode, city, hostname, proxyHost, port } = getCityCountrySocksProxy({
     socksProxies: filteredProxies.value,
     country,
     city: selectedCity,
   });
 
-  setProxy({ country, countryCode, city, hostname, ipv4_address, port });
+  setProxy({ country, countryCode, city, hostname, proxyHost, port });
 };
 
 const selectLocation = (connection: HistoryEntry) => {
-  const { country, countryCode, city, hostname, ipv4_address } = connection;
+  const { country, countryCode, city, hostname, proxyHost } = connection;
   if (hostname) {
-    setProxy({ country, countryCode, city, hostname, ipv4_address: ipv4_address! });
+    setProxy({ country, countryCode, city, hostname, proxyHost: proxyHost! });
   } else {
     setRandomCountryOrCityProxy({ country, city });
   }

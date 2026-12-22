@@ -1,20 +1,18 @@
 import { checkDomain } from '@/helpers/domain';
 import { isLocalOrReservedIP } from '@/helpers/socksProxy/socksProxy';
 import { ProxyDetails } from '@/helpers/socksProxy/socksProxy.types';
-import { getActiveProxyDetails, getActiveTab } from '@/helpers/tabs';
+import { getActiveTab } from '@/helpers/tabs';
 
 export const updateCurrentTabProxyBadge = async () => {
   const activeTab = await getActiveTab();
 
   if (activeTab) {
-    await updateTabProxyBadge(activeTab, await getActiveProxyDetails());
+    await updateTabProxyBadge(activeTab);
   }
 };
 
-export const updateTabProxyBadge = async (
-  tab: browser.tabs.Tab,
-  activeProxyDetails: ProxyDetails,
-) => {
+// Everything shown comes from the tab's own URL: the tab may not be the active one
+export const updateTabProxyBadge = async (tab: browser.tabs.Tab) => {
   const { id: tabId, url } = tab;
   const { excludedHosts } = await browser.storage.local.get('excludedHosts');
   const { hostProxiesDetails } = await browser.storage.local.get('hostProxiesDetails');
@@ -45,48 +43,31 @@ export const updateTabProxyBadge = async (
     return;
   }
 
-  // 1. Check subdomain level
-  if (hasSubdomain) {
-    if (excludedHostsParsed.includes(fullHost)) {
-      browser.browserAction.setTitle({ tabId, title: `${fullHost} is set to never be proxied` });
-      await setTabExtBadge(tab, false, true);
-      return;
-    }
-
-    if (hostProxiesDetailsParsed[fullHost]?.socksEnabled) {
-      const proxyDNSMessage = activeProxyDetails.proxyDNS ? 'DNS proxied' : 'DNS not proxied';
-      const title = `${activeProxyDetails.city}, ${activeProxyDetails.country}\nServer: ${activeProxyDetails.server}\n${proxyDNSMessage}`;
-      browser.browserAction.setTitle({ tabId, title });
-      await setTabExtBadge(tab, true, false, activeProxyDetails.countryCode);
-      return;
-    }
-  }
-
-  // 2. Check domain level
-  if (excludedHostsParsed.includes(domain)) {
-    browser.browserAction.setTitle({ tabId, title: `${domain} is set to never be proxied` });
+  // 1. Never proxy, on the host or its parent domain, wins over any proxy, as in routing
+  const excludedHost = [fullHost, domain].find((host) => excludedHostsParsed.includes(host));
+  if (excludedHost) {
+    browser.browserAction.setTitle({ tabId, title: `${excludedHost} is set to never be proxied` });
     await setTabExtBadge(tab, false, true);
     return;
   }
 
-  if (hostProxiesDetailsParsed[domain]?.socksEnabled) {
-    const proxyDNSMessage = activeProxyDetails.proxyDNS ? 'DNS proxied' : 'DNS not proxied';
-    const title = `${activeProxyDetails.city}, ${activeProxyDetails.country}\nServer: ${activeProxyDetails.server}\n${proxyDNSMessage}`;
+  // 2. Subdomain proxy, then domain proxy, then global proxy
+  const proxyDetails: ProxyDetails | undefined = [
+    hasSubdomain ? hostProxiesDetailsParsed[fullHost] : undefined,
+    hostProxiesDetailsParsed[domain],
+    globalProxyDetailsParsed,
+  ].find((details) => details?.socksEnabled);
+
+  if (proxyDetails) {
+    const { city, country, countryCode, server, proxyDNS } = proxyDetails;
+    const proxyDNSMessage = proxyDNS ? 'DNS proxied' : 'DNS not proxied';
+    const title = `${city}, ${country}\nServer: ${server}\n${proxyDNSMessage}`;
     browser.browserAction.setTitle({ tabId, title });
-    await setTabExtBadge(tab, true, false, activeProxyDetails.countryCode);
+    await setTabExtBadge(tab, true, false, countryCode);
     return;
   }
 
-  // 3. Check global proxy
-  if (globalProxyDetailsParsed.socksEnabled) {
-    const proxyDNSMessage = activeProxyDetails.proxyDNS ? 'DNS proxied' : 'DNS not proxied';
-    const title = `${activeProxyDetails.city}, ${activeProxyDetails.country}\nServer: ${activeProxyDetails.server}\n${proxyDNSMessage}`;
-    browser.browserAction.setTitle({ tabId, title });
-    await setTabExtBadge(tab, true, false, activeProxyDetails.countryCode);
-    return;
-  }
-
-  // 4. Default: no proxy
+  // 3. Default: no proxy
   browser.browserAction.setTitle({ tabId, title: 'Proxy not in use' });
   await setTabExtBadge(tab, false, false);
 };

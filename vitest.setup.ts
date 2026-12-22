@@ -4,8 +4,8 @@ import { vi } from 'vitest';
 global.browser = {
   runtime: {
     getManifest: vi.fn(() => ({
-      version: '0.9.11',
-      name: 'Mullvad Browser Extension',
+      version: '0.1.0',
+      name: 'Proxy Switcher for IVPN (unofficial)',
     })),
     sendMessage: vi.fn(),
     onMessage: {

@@ -1,7 +1,6 @@
 import { getProxyPermissions } from '@/helpers/permissions';
 import { updateCurrentTabProxyBadge, updateTabProxyBadge } from '@/helpers/proxyBadge';
 import { handleProxyRequest } from '@/helpers/socksProxy/socksProxy';
-import { getActiveProxyDetails } from '@/helpers/tabs';
 
 export const initProxyListeners = () => {
   // Will init listeners on extension start if permissions are granted
@@ -51,13 +50,13 @@ const cleanListeners = async () => {
 
 const handleActivedTab = async (activeInfo: browser.tabs._OnActivatedActiveInfo) => {
   const tab = await browser.tabs.get(activeInfo.tabId);
-  updateTabProxyBadge(tab, await getActiveProxyDetails());
+  updateTabProxyBadge(tab);
 };
 
-const handleUpdatedTab = async (
+const handleUpdatedTab = (
   _tabId: number,
   _changeInfo: browser.tabs._OnUpdatedChangeInfo,
   tab: browser.tabs.Tab,
 ) => {
-  updateTabProxyBadge(tab, await getActiveProxyDetails());
+  updateTabProxyBadge(tab);
 };

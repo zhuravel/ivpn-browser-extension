@@ -1,5 +1,5 @@
-import { addCountryCodeToProxy } from '@/helpers/socksProxy/addCountryCode';
-import { baseConfig, socksIp } from '@/helpers/socksProxy/constants';
+import { baseConfig, defaultProxyHost } from '@/helpers/socksProxy/constants';
+import { refreshProxy } from '@/helpers/socksProxy/refreshStoredHosts';
 import { SocksProxy } from '@/helpers/socksProxy/socksProxies.types';
 import {
   ProxyInfo,
@@ -30,7 +30,7 @@ export async function getRandomSessionProxy(domain: string) {
       const randomProxy = socksList[randomIndex];
 
       const proxyInfo: ProxyInfo = {
-        host: randomProxy.ipv4_address || socksIp,
+        host: randomProxy.proxyHost || defaultProxyHost,
         port: randomProxy.port,
         proxyDNS: true,
         type: ProxyInfoType.socks,
@@ -41,12 +41,19 @@ export async function getRandomSessionProxy(domain: string) {
         socksEnabled: true,
         server: randomProxy.hostname,
         country: randomProxy.location.country,
-        countryCode: addCountryCodeToProxy(randomProxy).location.countryCode,
+        countryCode: randomProxy.location.countryCode,
         city: randomProxy.location.city,
         proxyDNS: baseConfig.proxyDNS,
       };
       domainProxyDetailsMap[domain] = proxyDetails;
     }
+
+    // The session's choice outlives the list it was made from
+    domainProxyInfoMap[domain] = refreshProxy(
+      socksList,
+      domainProxyInfoMap[domain],
+      domainProxyDetailsMap[domain],
+    );
 
     return domainProxyInfoMap[domain];
   } catch (e) {

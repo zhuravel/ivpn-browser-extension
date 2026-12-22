@@ -7,19 +7,9 @@ import LocationDrawer from '@/components/LocationDrawer.vue';
 import NotificationsCarousel from '@/components/NotificationsCarousel.vue';
 import PopupHeader from '@/components/PopupHeader.vue';
 
-import useCheckDnsLeaks from '@/composables/useConnection/useCheckDnsLeaks';
 import useRandomProxy from '@/composables/useRandomProxy';
 import useSocksProxy from '@/composables/useSocksProxy';
 
-const {
-  isError: isErrorDNS,
-  isLoading: isLoadingDNS,
-  isLeaking: isLeakingDNS,
-  isMullvadDNS,
-  isMullvadDoh,
-  isQuad9Doh,
-  dnsServers,
-} = useCheckDnsLeaks();
 const { randomProxyMode } = useRandomProxy();
 const { globalProxyEnabled, currentHostProxyEnabled, currentHostExcluded } = useSocksProxy();
 
@@ -32,27 +22,13 @@ const isProxyInUse = computed(
 
 <template>
   <main class="w-[450px] m-3">
-    <PopupHeader
-      :isErrorDNS
-      :isLeakingDNS
-      :isLoadingDNS
-      :isMullvadDNS
-      :isMullvadDoh
-      :isQuad9Doh
-      :isProxyInUse
-    />
-    <ConnectionCheck
-      :dnsServers
-      :isErrorDNS
-      :isLeakingDNS
-      :isLoadingDNS
-      :isMullvadDNS
-      :isMullvadDoh
-      :isQuad9Doh
-      :isProxyInUse
-    />
+    <PopupHeader :isProxyInUse />
+    <ConnectionCheck :isProxyInUse />
     <PopupProxyPanel />
     <LocationDrawer />
     <NotificationsCarousel />
+    <p class="mt-3 mb-0 text-xs text-center opacity-60">
+      Unofficial extension. Not affiliated with IVPN.
+    </p>
   </main>
 </template>

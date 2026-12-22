@@ -1,5 +1,6 @@
 import { ref, watchEffect } from 'vue';
 import useStore from '../useStore';
+import { getHistoryKey } from '@/composables/useProxyHistory/getHistoryKey';
 import type {
   HistoryEntry,
   HistoryEntryDetails,
@@ -10,12 +11,8 @@ const { historyEntries } = useStore();
 const mostUsed = ref<HistoryEntry[]>([]);
 const mostRecent = ref<HistoryEntry[]>([]);
 
-const getKey = ({ country, city, hostname, ipv4_address }: HistoryEntryDetails) => {
-  return [country, city, hostname, ipv4_address].filter(Boolean).join(',');
-};
-
 const storeSocksProxyUsage = (entry: HistoryEntryDetails) => {
-  const key = getKey(entry);
+  const key = getHistoryKey(entry);
   const data = historyEntries.value[key] ?? { count: 0 };
 
   data.timestamp = Date.now();
@@ -31,7 +28,7 @@ const getLabel = (historyEntry: HistoryEntry) => {
 };
 
 const removeEntry = (entry: HistoryEntry) => {
-  const key = getKey(entry);
+  const key = getHistoryKey(entry);
   historyEntries.value = Object.fromEntries(
     Object.entries(historyEntries.value).filter(([k]) => k !== key),
   );

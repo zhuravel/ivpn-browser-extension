@@ -1,7 +1,12 @@
-import { it, describe, expect } from 'vitest';
+import { it, describe, expect, vi } from 'vitest';
 
-import { isExtConnCheck, isLocalOrReservedIP } from '@/helpers/socksProxy/socksProxy';
-import { DEFAULT_CONFIG } from '@/helpers/config';
+import {
+  handleProxyRequest,
+  isExtConnCheck,
+  isExtListRequest,
+  isLocalOrReservedIP,
+} from '@/helpers/socksProxy/socksProxy';
+import { GEO_LOOKUP_URL, SERVERS_API_URL, STATS_API_URL } from '@/helpers/config';
 import { RequestDetails } from './socksProxy.types';
 
 vi.mock('@/helpers/getRandomSessionProxy', () => ({
@@ -56,87 +61,46 @@ describe('isLocalOrReservedIP', () => {
   });
 });
 
+const baseDetails: RequestDetails = {
+  requestId: '5979',
+  url: '',
+  method: 'GET',
+  type: 'xmlhttprequest',
+  fromCache: false,
+  incognito: false,
+  thirdParty: false,
+  originUrl: '',
+  documentUrl: '',
+  frameId: 0,
+  parentFrameId: -1,
+  frameAncestors: [],
+  timeStamp: 1740215207080,
+  tabId: 4,
+  cookieStoreId: 'firefox-default',
+  urlClassification: {
+    firstParty: [],
+    thirdParty: [],
+  },
+};
+
+const extensionPage =
+  'moz-extension://8ad8e256-a9a0-4017-b302-1345ac426553/dist/options/index.html';
+
 describe('isExtConnCheck', () => {
-  const baseDetails: RequestDetails = {
-    requestId: '5979',
-    url: '',
-    method: 'GET',
-    type: 'xmlhttprequest',
-    fromCache: false,
-    incognito: false,
-    thirdParty: false,
-    originUrl: '',
-    documentUrl: '',
-    frameId: 0,
-    parentFrameId: -1,
-    frameAncestors: [],
-    timeStamp: 1740215207080,
-    tabId: 4,
-    cookieStoreId: 'firefox-default',
-    urlClassification: {
-      firstParty: [],
-      thirdParty: [],
-    },
-  };
-
-  it('should return true for extension IPv4 connection check', () => {
+  it('should return true for the extension connection check', () => {
     const details: RequestDetails = {
       ...baseDetails,
-      url: `${DEFAULT_CONFIG.ipv4_url}/json`,
-      originUrl: 'moz-extension://8ad8e256-a9a0-4017-b302-1345ac426553/dist/options/index.html',
-      documentUrl: 'moz-extension://8ad8e256-a9a0-4017-b302-1345ac426553/dist/options/index.html',
+      url: GEO_LOOKUP_URL,
+      originUrl: extensionPage,
+      documentUrl: extensionPage,
     };
     expect(isExtConnCheck(details)).toBeTruthy();
-  });
-
-  it('should return true for extension IPv6 connection check', () => {
-    const details: RequestDetails = {
-      ...baseDetails,
-      url: `${DEFAULT_CONFIG.ipv6_url}/json`,
-      originUrl: 'moz-extension://8ad8e256-a9a0-4017-b302-1345ac426553/dist/options/index.html',
-      documentUrl: 'moz-extension://8ad8e256-a9a0-4017-b302-1345ac426553/dist/options/index.html',
-    };
-    expect(isExtConnCheck(details)).toBeTruthy();
-  });
-
-  it('should return true for extension DNS check', () => {
-    const details: RequestDetails = {
-      ...baseDetails,
-      url: `https://c30d3da2-fc4f-4732-86cc-f233e1692eac.${DEFAULT_CONFIG.dns_leak_domain}/`,
-      originUrl: 'moz-extension://8ad8e256-a9a0-4017-b302-1345ac426553/dist/options/index.html',
-      documentUrl: 'moz-extension://8ad8e256-a9a0-4017-b302-1345ac426553/dist/options/index.html',
-    };
-    expect(isExtConnCheck(details)).toBeTruthy();
-  });
-
-  it('should return true for a dynamic DNS leak domain provided via config', () => {
-    const dynamicConfig = {
-      ...DEFAULT_CONFIG,
-      dns_leak_domain: 'dnsleak.dk-cph-conncheck-001.mullvad.net',
-    };
-    const details: RequestDetails = {
-      ...baseDetails,
-      url: 'https://c30d3da2-fc4f-4732-86cc-f233e1692eac.dnsleak.dk-cph-conncheck-001.mullvad.net/',
-      originUrl: 'moz-extension://8ad8e256-a9a0-4017-b302-1345ac426553/dist/options/index.html',
-      documentUrl: 'moz-extension://8ad8e256-a9a0-4017-b302-1345ac426553/dist/options/index.html',
-    };
-    expect(isExtConnCheck(details, dynamicConfig)).toBeTruthy();
-  });
-
-  it('should return false for DNS check with the wrong base domain', () => {
-    const details: RequestDetails = {
-      ...baseDetails,
-      url: 'https://example.com#am.i.mullvad.net/',
-      originUrl: 'moz-extension://8ad8e256-a9a0-4017-b302-1345ac426553/dist/options/index.html',
-      documentUrl: 'moz-extension://8ad8e256-a9a0-4017-b302-1345ac426553/dist/options/index.html',
-    };
-    expect(isExtConnCheck(details)).toBeFalsy();
   });
 
   it('should return false for non-extension requests', () => {
     const details: RequestDetails = {
       ...baseDetails,
-      url: 'https://ipv4.am.i.mullvad.net/json',
+      url: GEO_LOOKUP_URL,
       documentUrl: 'https://example.com',
       originUrl: 'https://example.com',
     };
@@ -152,4 +116,47 @@ describe('isExtConnCheck', () => {
     };
     expect(isExtConnCheck(details)).toBeFalsy();
   });
+});
+
+describe("the extension's own server list requests", () => {
+  const listRequest = (url: string): RequestDetails => ({
+    ...baseDetails,
+    url,
+    originUrl: extensionPage,
+    documentUrl: extensionPage,
+  });
+
+  it.each([STATS_API_URL, SERVERS_API_URL])('should recognise %s from the extension', (url) => {
+    expect(isExtListRequest(listRequest(url))).toBeTruthy();
+  });
+
+  it('should not recognise the same URL requested by a website', () => {
+    const details = { ...listRequest(STATS_API_URL), documentUrl: 'https://example.com' };
+    expect(isExtListRequest(details)).toBeFalsy();
+  });
+
+  // A stored proxy whose address has changed is repaired by the list, so the list must not need it
+  it.each([STATS_API_URL, SERVERS_API_URL])(
+    'should go direct for %s even when every website is proxied',
+    async (url) => {
+      vi.stubGlobal('browser', {
+        storage: {
+          local: {
+            get: vi.fn().mockResolvedValue({
+              excludedHosts: '[]',
+              globalProxy: JSON.stringify({ type: 'socks', host: '10.1.99.99', port: 1080 }),
+              globalProxyDetails: JSON.stringify({ socksEnabled: true }),
+              hostProxies: '{}',
+              hostProxiesDetails: '{}',
+              randomProxyMode: 'true',
+            }),
+          },
+        },
+      });
+
+      expect(await handleProxyRequest(listRequest(url) as never)).toEqual({ type: 'direct' });
+
+      vi.unstubAllGlobals();
+    },
+  );
 });

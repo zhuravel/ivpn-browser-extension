@@ -22,14 +22,14 @@ const getCityCountrySocksProxy = ({ socksProxies, country, city }: Props) => {
     proxies = proxyList;
   }
   const index = Math.floor(Math.random() * proxies.length);
-  const { hostname, ipv4_address, port, location } = proxies[index];
+  const { hostname, proxyHost, port, location } = proxies[index];
 
   const randomSocks = {
     country: location.country,
     city: location.city,
     countryCode: location.countryCode,
     hostname,
-    ipv4_address,
+    proxyHost,
     port,
   };
 

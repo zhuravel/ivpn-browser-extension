@@ -41,7 +41,7 @@ import useSocksProxies from '@/composables/useSocksProxies';
 import useStore from '@/composables/useStore';
 
 const { globalProxyDetails } = useStore();
-const { getSocksProxies } = useSocksProxies();
+const { loadSocksProxiesIfStale } = useSocksProxies();
 
 const grantPermissions = () => {
   void requestPermissions();
@@ -58,7 +58,7 @@ const isAllWebsitesProxyOverriden = computed(() =>
 
 watchEffect(() => {
   if (isGranted.value) {
-    getSocksProxies();
+    void loadSocksProxiesIfStale();
   }
 });
 </script>
@@ -280,7 +280,7 @@ watchEffect(() => {
         </li>
         <li>
           <strong><n-tag round size="small" type="info"> proxy </n-tag></strong> to configure and
-          use Mullvad proxy servers
+          use IVPN proxy servers
         </li>
         <li>
           <strong><n-tag round size="small" type="info"> all_urls </n-tag></strong> to have granular

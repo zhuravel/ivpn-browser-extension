@@ -1,6 +1,3 @@
-import { checkDomain } from '@/helpers/domain';
-import { ProxyDetails } from '@/helpers/socksProxy/socksProxy.types';
-
 export const reloadMatchingTabs = async (url: string) => {
   const urlPattern = `*://*.${url}/*`;
 
@@ -50,39 +47,6 @@ export const getActiveTabDetails = async () => {
     isAboutPage: activeTabURL.protocol === 'about:',
     isExtensionPage: activeTabURL.protocol === 'moz-extension:',
   };
-};
-
-export const getActiveProxyDetails = async () => {
-  const globalProxyDetails = await getGlobalProxyDetails();
-  const { hostProxiesDetails } = await browser.storage.local.get('hostProxiesDetails');
-
-  if (hostProxiesDetails) {
-    const hostProxiesDetailsParsed = JSON.parse(hostProxiesDetails);
-    const activeTab = await getActiveTab();
-    const tabHost = new URL(activeTab.url!).hostname;
-    const { domain } = checkDomain(tabHost);
-
-    // Check subdomain proxy first
-    if (hostProxiesDetailsParsed[tabHost]?.socksEnabled) {
-      return hostProxiesDetailsParsed[tabHost];
-    }
-
-    // Then check domain proxy
-    if (hostProxiesDetailsParsed[domain]?.socksEnabled) {
-      return hostProxiesDetailsParsed[domain];
-    }
-  }
-
-  return globalProxyDetails;
-};
-
-const getGlobalProxyDetails = async (): Promise<ProxyDetails> => {
-  const response = await browser.storage.local.get('globalProxyDetails');
-
-  if ('globalProxyDetails' in response) {
-    return JSON.parse(response.globalProxyDetails);
-  }
-  return { socksEnabled: false };
 };
 
 export const getActiveTab = async () => {

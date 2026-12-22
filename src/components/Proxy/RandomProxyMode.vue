@@ -1,11 +1,20 @@
 <script lang="ts" setup>
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import { NCard, NSwitch, NTooltip } from 'naive-ui';
 
 import IconLabel from '@/components/IconLabel.vue';
+import useSocksProxies from '@/composables/useSocksProxies';
 import useStore from '@/composables/useStore';
 
 const { randomProxyMode } = useStore();
+const { loadSocksProxiesIfStale } = useSocksProxies();
+
+// Random mode picks from the stored list, which may be old or never loaded
+watch(randomProxyMode, (isEnabled) => {
+  if (isEnabled) {
+    void loadSocksProxiesIfStale();
+  }
+});
 
 const randomProxyLabel = computed(() =>
   randomProxyMode.value ? 'Random proxy mode enabled' : 'Random proxy mode disabled',

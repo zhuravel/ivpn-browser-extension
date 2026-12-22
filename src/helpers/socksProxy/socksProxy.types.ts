@@ -47,7 +47,7 @@ export interface ProxyOperationArgs {
   countryCode: string;
   city?: string;
   hostname: string;
-  ipv4_address: string;
+  proxyHost: string;
   port?: number;
 }
 

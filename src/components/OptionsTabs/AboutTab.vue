@@ -10,15 +10,13 @@ import { version } from '@/helpers/browserExtension';
 <template>
   <div class="flex items-center p-3 pb-1">
     <n-tag round :bordered="false" type="info" class="mr-4">
-      <a href="https://github.com/mullvad/browser-extension/releases">
-        {{ version }} | Changelog
-      </a>
+      {{ version }}
       <template #icon>
         <FeInfo />
       </template>
     </n-tag>
     <n-tag round :bordered="false" type="info">
-      <a href="https://github.com/mullvad/browser-extension"> Source code </a>
+      <a href="https://github.com/zhuravel/ivpn-browser-extension"> Source code </a>
       <template #icon>
         <FeGithub />
       </template>
@@ -26,10 +24,24 @@ import { version } from '@/helpers/browserExtension';
   </div>
 
   <n-card class="mt-4">
+    <p class="mb-4">
+      This is an unofficial extension. It is not affiliated with, endorsed by or supported by IVPN.
+      IVPN is a trademark of its owner.
+    </p>
+    <p class="mb-4">
+      This program is licensed GPL v3+ and is a modified version of the
+      <a href="https://github.com/mullvad/browser-extension">Mullvad Browser Extension</a> by
+      Mullvad VPN AB, modified in December 2026 to work with IVPN.
+    </p>
+    <p class="mb-4">
+      <a href="https://www.ivpn.net/knowledgebase/general/socks5-proxy-service/">
+        About IVPN's SOCKS5 proxies
+      </a>
+    </p>
     <p>
-      Mullvad Browser Extension as a whole is licensed
-      <a href="https://github.com/mullvad/browser-extension/blob/master/LICENSE.md"> GPLv3+</a>
-      except for the parts specified below:
+      The program as a whole is licensed
+      <a href="https://www.gnu.org/licenses/gpl-3.0.html">GPLv3+</a>, except for the parts specified
+      below:
     </p>
 
     <ul list="disc inside" class="py-2">

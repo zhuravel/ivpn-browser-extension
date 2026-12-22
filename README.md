@@ -1,108 +1,178 @@
-![ci](https://github.com/mullvad/browser-extension/actions/workflows/ci.yml/badge.svg)
+<p align="center">
+  <img src="extension/assets/icon.svg" width="96" height="96" alt="">
+</p>
 
-# Mullvad Browser Extension
+<h1 align="center">Proxy Switcher for IVPN (unofficial)</h1>
 
-Mullvad Browser Extension is a Firefox extension improving your browser experience while using
-Mullvad VPN. It also displays information about the connection, recommends optimal DNS settings, and
-a one-click access to [proxy servers](https://mullvad.net/en/help/socks5-proxy/).
+<p align="center">
+  Send each website through the IVPN server you choose, in Firefox.
+</p>
 
-## Download
+<p align="center">
+  <img src="https://img.shields.io/badge/Firefox-140%2B-orange" alt="Firefox 140 or later">
+  <img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License: GPL 3.0 or later">
+  <img src="https://img.shields.io/badge/status-unofficial-lightgrey" alt="Unofficial">
+</p>
 
-You can visit our [download page](https://mullvad.net/en/download/browser/extension) to get the
-latest release.
+<!-- prettier-ignore -->
+> [!IMPORTANT]
+> This is an unofficial extension. It is not affiliated with, endorsed by or supported by IVPN.
+> IVPN is a trademark of its owner.
 
-The extension is also available here on Github in the
-[Releases](https://github.com/mullvad/browser-extension/releases).
+<table>
+  <tr>
+    <td valign="top"><img src="docs/screenshots/popup-proxied.png" width="300" alt="The popup: wikipedia.org goes out through Zurich"></td>
+    <td valign="top"><img src="docs/screenshots/popup-locations.png" width="300" alt="The location picker: countries, cities and servers"></td>
+  </tr>
+  <tr>
+    <td align="center">One website, one location</td>
+    <td align="center">Pick a country, a city or a server</td>
+  </tr>
+</table>
 
-## Development
+## What it does
 
-### **Environment**
+Your VPN gives every website the same exit address. This extension lets Firefox use a different IVPN
+server for each website, without reconnecting the VPN:
 
-Build with:
+- **A proxy per website.** `wikipedia.org` through Zurich, `archive.org` through Tokyo, the rest as
+  usual.
+- **One proxy for all websites**, with a list of websites that are never proxied.
+- **Random mode.** Every website gets a different server, picked at random.
+- **A country badge on the toolbar icon.** Each tab shows the country code of the proxy it uses, or
+  🚫 for a website that is never proxied.
+- **A connection check.** The popup shows the city, the address and the provider that the current
+  tab really goes out through.
+- **Import and export** of your proxy settings.
 
-- Node 24 LTS
-- Npm 11
+<p align="center">
+  <img src="docs/screenshots/toolbar-badges.png" width="720" alt="The toolbar icon on four tabs: AR for Argentina, JP for Japan, a no-entry sign for a never-proxied website, and no badge without a proxy">
+</p>
 
-_If you use `nvm`, run `nvm use` to automatically set these versions._
+<p align="center">
+  <img src="docs/screenshots/options-proxy.png" width="620" alt="The options page: a proxy for all websites and one per domain">
+</p>
 
-For:
+## How it works
 
-- Firefox: last version (>91.1.0)
+IVPN runs a [SOCKS5 proxy](https://www.ivpn.net/knowledgebase/general/socks5-proxy-service/) on each
+of its servers. The proxies answer only inside the VPN tunnel and need no login. The extension
+downloads IVPN's public server list and tells Firefox which proxy to use for which website. A
+proxied page then travels from you to the IVPN server you are connected to, and from there to the
+server you picked.
 
-### **Developing**
+The extension does not connect or disconnect the VPN. The IVPN app does that.
 
-The first time, use `npm install` to install the necessary packages.
+## Requirements
 
-To start the extension in a a temporary and clean browser:
+- Firefox 140 or later, on a computer.
+- An IVPN subscription, and the IVPN app connected. Without the VPN the proxies do not answer.
+- Firefox is not on the bypass list of IVPN's Split Tunnel.
 
-- use `npm run dev` to automatically rebuild the extension when changes are saved.
-- use `npm start` in another terminal to start a development instance of Firefox with the extension
-  loaded. The extension will automatically reload when changes are saved.
+## Install
 
-The developer tools can be started by clicking on the `inspect` in the debugging tab (automatically
-opened).
+The extension is not in the Firefox add-on store yet. Until it is, build it and load it by hand:
 
-### **Building**
+```sh
+git clone https://github.com/zhuravel/ivpn-browser-extension.git
+cd ivpn-browser-extension
+npm ci && npm run build
+```
 
-- use `npm run build` to build the extension **first**
-- use `npm run pack:xpi` to create `.xpi` file in the root folder
+This needs Node 26 and npm 11.20 or later. Then, in Firefox:
 
-_There are other build options which you can view in `package.json`._
+1. Open `about:debugging` and select **This Firefox**.
+2. Click **Load Temporary Add-on**.
+3. Select `extension/manifest.json`.
 
-### **Testing the extension in your browser**
+When Firefox closes, it removes a temporary add-on.
 
-You can only install the extension temporarily when it is not signed by Mozilla. To do so:
+## Use
 
-- open Firefox
-- enter "about:debugging#/runtime/this-firefox" in the URL bar
-- click "Load Temporary Add-on"
-- open `extension.xpi` file.
+1. Connect the IVPN app.
+2. Open the website, click the extension's button and allow the proxy permissions.
+3. Under **Current domain**, click **Select location** and pick a country, a city or a server.
 
-The extension will automatically unload when Firefox is closed.
+The options page (the gear in the popup) has the full list of your websites, the never-proxy list
+and random mode.
 
-### **Testing restart and persisting features**
+## Troubleshooting
 
-You can use the `restart` script to test restart and persisting features (like settings saved to
-local storage). It will require some manual configuration:
+**One location times out.** The list leaves out servers that IVPN marks as inactive or in
+maintenance, but a listed proxy can still be down. Pick another server in the same city or country.
 
-- go to `about:profiles` and create a new Firefox profile
-- go to `package.json` and change the `restart` script with your own Firefox profile path
-- go to `about:config` and set both `extensions.webextensions.keepStorageOnUninstall` and
-  `extensions.webextensions.keepUuidOnUninstall` to `true`.
+**Proxied pages do not load, and Firefox's DNS over HTTPS is set to Max Protection.** This is rare.
+The extension normally gives Firefox the proxy's address. If it only has the proxy's name, Firefox
+refuses to look that name up in Max Protection mode. Open the location picker once to load the
+addresses again. If that does not help, add `ivpn.net` under Settings, Privacy & Security, DNS over
+HTTPS, **Manage Exceptions**.
 
-[Learn more](https://extensionworkshop.com/documentation/develop/testing-persistent-and-restart-features/)
+**Every proxy times out on macOS.** Another VPN on the Mac may be routing the proxies' address range
+(`10.1.0.0/16`) to itself. Some company networks do this. [tools/macos](tools/macos/README.md) holds
+a small helper that fixes the routes.
+
+**Nothing is proxied.** Check that the IVPN app is connected and that Firefox is not on the Split
+Tunnel bypass list. A proxied page never falls back to a direct connection. It fails to load
+instead.
+
+## Privacy
+
+The extension has no analytics and no server of its own. It makes two kinds of requests, both to
+IVPN:
+
+- `https://api.ivpn.net/v5/servers/stats` is the public server list with the proxies' addresses. The
+  extension loads it each time the location picker opens. It also loads it when the popup opens and
+  the stored list is older than a day. If that request fails, the extension loads
+  `https://api.ivpn.net/v5/servers.json` instead. These requests never go through a proxy you
+  picked. They use the VPN connection itself.
+- `https://api.ivpn.net/v4/geo-lookup` is the connection check. It runs each time the popup opens
+  and each time the proxy settings change.
+
+Your settings stay in Firefox's local storage.
 
 ## Permissions
 
-Mullvad Browser Extension requires the following permissions:
+- `management`: recommend third-party extensions.
+- `privacy`: toggle WebRTC and check HTTPS-Only mode.
+- `search`: check the default search engine.
+- `storage`: save preferences.
+- `*://*.ivpn.net/*`: load the server list and check the connection.
+- Optional. Firefox asks for these the first time you use a proxy: `proxy`, `tabs` (settings of the
+  active tab) and `<all_urls>` (a proxy per domain).
 
-- `management` to be able to recommend third party extensions
-- `privacy` to disable webRTC and check HTTPS-Only status
-- `storage` to save preferences
-- `search` to recommend other search engines
-- `*://*.mullvad.net/*` to get proxy servers list and display your connection information (See
-  `Network requests` for details)
+## Development
 
-The following permissions are optional, but are needed to use the proxy feature:
+```sh
+npm ci
+npm run lint && npm run tsc && npm test
+npm run build
+```
 
-- `proxy` to configure and use Mullvad proxy servers
-- `tabs` to show proxy settings from active tab
-- `<all_urls>` to specify a proxy configuration per domain (each request needs to be intercepted)
+### Branches and syncing with upstream
 
-_Permissions are automatically accepted when testing the extension._
+- `main` is an exact copy of the `main` branch of
+  [mullvad/browser-extension](https://github.com/mullvad/browser-extension). Never commit to it.
+- `ivpn` is the default branch and holds everything this fork changes.
 
-## Network requests
+To take new upstream changes:
 
-Two external network requests are made by the extension:
+```sh
+gh repo sync zhuravel/ivpn-browser-extension --branch main
+git fetch origin
+git switch ivpn
+git merge origin/main
+npm ci && npm run lint && npm run tsc && npm test && npm run build
+git push
+```
 
-- `api.mullvad.net` to get the lastest proxy servers (Frequency: each time the
-  `Select proxy server location` drawer is opened)
-- `am.i.mullvad.net` to get the connection information (Frequency: each time the popup is started
-  and each time the proxy is connected/disconnected)
+With the `main` branch selected, the "Sync fork" button on GitHub does the same as the first line.
+Expect merge conflicts in the files this fork changed: the server list, the connection check and the
+texts. After a merge, `git grep -il mullvad` must list only `LICENSE.md`, `README.md` and
+`src/components/OptionsTabs/AboutTab.vue`.
 
-_External links are marked with this icon_
-![External Link icon](https://github.com/feathericon/feathericon/blob/master/src/svg/link-external.svg)
+## Credits
 
-## Source code
-
-Source code is available in the [Github repo](https://github.com/mullvad/browser-extension).
+This program is licensed GPL v3+ and is a modified version of the
+[Mullvad Browser Extension](https://github.com/mullvad/browser-extension) by Mullvad VPN AB,
+modified in December 2026 to work with IVPN. See [LICENSE.md](LICENSE.md) for the license and the
+third-party notes.
