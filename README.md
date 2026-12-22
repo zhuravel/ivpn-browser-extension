@@ -9,6 +9,7 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/zhuravel/ivpn-browser-extension/actions/workflows/ci.yml"><img src="https://github.com/zhuravel/ivpn-browser-extension/actions/workflows/ci.yml/badge.svg?branch=ivpn" alt="CI"></a>
   <img src="https://img.shields.io/badge/Firefox-140%2B-orange" alt="Firefox 140 or later">
   <img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License: GPL 3.0 or later">
   <img src="https://img.shields.io/badge/status-unofficial-lightgrey" alt="Unofficial">
@@ -71,21 +72,18 @@ The extension does not connect or disconnect the VPN. The IVPN app does that.
 
 ## Install
 
-The extension is not in the Firefox add-on store yet. Until it is, build it and load it by hand:
+The extension is submitted to the Firefox add-on store and waits for Mozilla's review. Until it is
+there, Firefox can load it until the next restart:
 
-```sh
-git clone https://github.com/zhuravel/ivpn-browser-extension.git
-cd ivpn-browser-extension
-npm ci && npm run build
-```
+1. Download `ivpn-browser-extension-0.1.0-unsigned.xpi` from the
+   [latest release](https://github.com/zhuravel/ivpn-browser-extension/releases/latest).
+2. Open `about:debugging` and select **This Firefox**.
+3. Click **Load Temporary Add-on** and choose the file.
 
-This needs Node 26 and npm 11.20 or later. Then, in Firefox:
+When Firefox closes, it removes a temporary add-on. Normal Firefox does not keep an add-on that
+Mozilla has not signed.
 
-1. Open `about:debugging` and select **This Firefox**.
-2. Click **Load Temporary Add-on**.
-3. Select `extension/manifest.json`.
-
-When Firefox closes, it removes a temporary add-on.
+To build the file yourself, see [Development](#development).
 
 ## Use
 
@@ -142,11 +140,18 @@ Your settings stay in Firefox's local storage.
 
 ## Development
 
+This needs Node 26 and npm 11.20 or later.
+
 ```sh
+git clone https://github.com/zhuravel/ivpn-browser-extension.git
+cd ivpn-browser-extension
 npm ci
 npm run lint && npm run tsc && npm test
 npm run build
 ```
+
+The build is in `extension/`. To try it, load `extension/manifest.json` as a temporary add-on on
+`about:debugging`. `npm run pack:xpi` packs the folder into one `.xpi` file.
 
 ### Branches and syncing with upstream
 
