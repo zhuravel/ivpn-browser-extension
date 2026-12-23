@@ -66,7 +66,7 @@ import { version } from '@/helpers/browserExtension';
 
 <style scoped>
 a {
-  color: #70c0e8;
-  text-decoration: none;
+  color: var(--accent);
+  text-decoration: underline;
 }
 </style>

@@ -60,7 +60,7 @@ const buttonHeightClass = computed(() => {
 
     <n-popover ref="popoverRef" trigger="click" raw placement="bottom" @update:show="onUpdateShow">
       <template #trigger>
-        <Button :size="$props.size" :class="buttonHeightClass">
+        <Button color="white" :size="$props.size" :class="buttonHeightClass">
           <FeDropDown
             class="transform transition-transform duration-400 text-lg"
             :class="{ 'rotate-180': rotateDropDown }"

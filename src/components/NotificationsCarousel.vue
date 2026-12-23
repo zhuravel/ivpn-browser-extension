@@ -71,7 +71,7 @@ const activeNotifications = computed(() => {
             >
               <ExternalLinkIconLabel v-if="notification.ctaLabel" :text="notification.ctaLabel" />
             </Button>
-            <Button @click="openOptions(Tab.SETTINGS)"> Learn More </Button>
+            <Button color="white" @click="openOptions(Tab.SETTINGS)"> Learn More </Button>
           </div>
           <div v-else class="mt-3 flex items-center">
             <Button :href="notification.ctaUrl" @click="closePopup"> Read more </Button>
@@ -97,7 +97,7 @@ const activeNotifications = computed(() => {
 }
 
 .arrows-custom .n-icon:hover {
-  color: white;
+  color: var(--text-strong);
 }
 
 .arrows-custom .n-icon:active {

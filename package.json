@@ -1,7 +1,7 @@
 {
   "name": "ivpn-browser-extension",
   "displayName": "Proxy Switcher for IVPN (unofficial)",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Unofficial extension: send chosen websites through IVPN's SOCKS5 proxies in Firefox. Not affiliated with IVPN.",
   "private": true,
   "type": "module",

@@ -75,7 +75,13 @@ watchEffect(() => {
           <ExternalLinkIconLabel :text="`DuckDuckGo`" />
         </Button>
 
-        <Button v-else :href="recommendation.homeUrl" target="_blank" rel="noopener noreferrer">
+        <Button
+          v-else
+          color="white"
+          :href="recommendation.homeUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
           <ExternalLinkIconLabel text="Learn More" />
         </Button>
 
@@ -94,7 +100,7 @@ watchEffect(() => {
             >
               Install
             </Button>
-            <Button class="ml-2" color="error" @click="toggleIgnore"> Ignore </Button>
+            <Button class="ml-2" color="white" @click="toggleIgnore"> Ignore </Button>
           </div>
         </div>
       </div>

@@ -50,6 +50,6 @@ const defaultTab = computed(() => optionsActiveTab.value);
   position: sticky !important;
   top: 0;
   z-index: 1;
-  background-color: var(--dark-blue);
+  background-color: var(--bg);
 }
 </style>

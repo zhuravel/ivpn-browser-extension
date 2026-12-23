@@ -105,13 +105,13 @@ const clearError = () => {
         @sub-click="neverProxyHostManual"
       />
     </div>
-    <div v-if="inputProxyDomainError" class="text-red-500 text-sm mt-1">
+    <div v-if="inputProxyDomainError" class="text-error text-sm mt-1">
       Please enter a valid domain name
     </div>
 
     <n-divider class="!mb-3" />
 
-    <div class="border-[#354f6b] border-b mb-3 pb-3">
+    <div class="border-[var(--border)] border-b mb-3 pb-3">
       <div
         class="flex justify-between cursor-pointer"
         @click="showDetailsAllWebsites = !showDetailsAllWebsites"
@@ -164,7 +164,7 @@ const clearError = () => {
         </div>
 
         <div class="flex justify-between">
-          <Button size="small" @click="proxySelect()" class="mr-2">
+          <Button color="white" size="small" @click="proxySelect()" class="mr-2">
             {{ globalProxyDetails.server ? 'Change location' : 'Select location' }}
           </Button>
           <Button
@@ -183,7 +183,7 @@ const clearError = () => {
       v-for="(host, index) in combinedHosts"
       :key="host"
       :class="[
-        'border-[#354f6b] border-b-1 pb-3',
+        'border-[var(--border)] border-b-1 pb-3',
         {
           'mb-3': index < combinedHosts.length - 1,
           'border-b-0': index === combinedHosts.length - 1,
@@ -244,7 +244,7 @@ const clearError = () => {
           </div>
 
           <div class="flex justify-between">
-            <Button size="small" @click="proxySelect(host)" class="mr-2">
+            <Button color="white" size="small" @click="proxySelect(host)" class="mr-2">
               {{ hostProxiesDetails[host].server ? 'Change location' : 'Select location' }}
             </Button>
             <SplitButton
@@ -259,6 +259,7 @@ const clearError = () => {
             />
             <Button
               v-else
+              color="white"
               size="small"
               class="flex items-center justify-center"
               @click="neverProxyHost(host)"
@@ -277,7 +278,7 @@ const clearError = () => {
               <strong>{{ host }}</strong> is set to never be proxied.
             </p>
           </div>
-          <Button size="small" @click="allowProxy(host)">Allow proxying</Button>
+          <Button color="white" size="small" @click="allowProxy(host)">Allow proxying</Button>
         </template>
       </n-collapse-transition>
     </div>

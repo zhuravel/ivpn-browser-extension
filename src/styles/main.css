@@ -5,7 +5,7 @@
   box-sizing: border-box;
   border-width: 0;
   border-style: solid;
-  border-color: var(--un-default-border-color, #e5e7eb);
+  border-color: var(--un-default-border-color, var(--border));
 }
 
 html,
@@ -39,18 +39,32 @@ ol {
 }
 
 :root {
-  --blue: rgb(41 77 115 / 100%);
-  --dark-blue: rgb(25 46 69 / 100%);
-  --light-grey: rgb(162 189 218);
-  --white: rgb(255 255 255 / 100%);
-  --yellow: rgb(255 213 36 / 100%);
-  --success: #44ad4d;
-  --error: #e34039;
+  color-scheme: dark;
+
+  --bg: #1c1c1e;
+  --card: #222226;
+  --surface: #29292e;
+  --surface-hover: #3d3d42;
+  --surface-active: #4b4b51;
+  --border: #3d3d42;
+  --border-strong: #77777e;
+  --text: rgb(255 255 255 / 80%);
+  --text-strong: #fff;
+  --text-muted: rgb(255 255 255 / 50%);
+  --accent: #449cf8;
+  --accent-hover: #398fe6;
+  --accent-light: #5cb8ff;
+  --success: #21d074;
+  --success-hover: #4ade8f;
+  --error: #f34;
+  --error-hover: #ff5c68;
+  --error-text: #ff6268;
+  --warning: #ffd646;
 }
 
 body {
-  background-color: var(--dark-blue);
-  color: var(--light-grey);
+  background-color: var(--bg);
+  color: var(--text);
 
   /* Source Sans Pro is loaded via fonts.css; WindiCSS's preflight applied it to
      <body> automatically, but UnoCSS does not, so set it explicitly here. */
@@ -63,17 +77,42 @@ img {
 }
 
 header {
-  background-color: var(--dark-blue);
-  color: var(--light-grey);
+  background-color: var(--bg);
+  color: var(--text);
 }
 
 input {
-  background-color: var(--blue);
-  color: var(--white);
+  background-color: var(--surface);
+  color: var(--text-strong);
+}
+
+input[type='file'] {
+  background-color: transparent;
+  color: var(--text);
+}
+
+input[type='file']::file-selector-button {
+  margin-right: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border: none;
+  border-radius: 0.25rem;
+  background-color: var(--surface-hover);
+  color: var(--text);
+  font-family: inherit;
+  font-size: 0.875rem;
+  cursor: pointer;
+}
+
+input[type='file']::file-selector-button:hover {
+  background-color: var(--surface-active);
+}
+
+a:where(:not(.btn, .n-button)) {
+  color: var(--accent);
 }
 
 em {
-  color: rgb(157 227 255);
+  color: var(--accent-light);
 }
 
 .text-success {
@@ -81,11 +120,11 @@ em {
 }
 
 .text-warning {
-  color: var(--yellow);
+  color: var(--warning);
 }
 
 .text-error {
-  color: var(--error);
+  color: var(--error-text);
 }
 
 .btn {
@@ -95,19 +134,19 @@ em {
   padding: 0.25rem 1rem;
   border-radius: 0.25rem;
   display: inline-block;
-  background-color: rgb(13 148 136); /* teal-600 */
-  color: #fff;
+  background-color: var(--accent);
+  color: var(--bg);
   cursor: pointer;
   text-decoration: none;
 }
 
 .btn:hover {
-  background-color: rgb(15 118 110); /* teal-700 */
+  background-color: var(--accent-hover);
 }
 
 .btn:disabled {
   cursor: default;
-  background-color: rgb(75 85 99); /* gray-600 */
+  background-color: var(--surface-hover);
   opacity: 0.5;
 }
 
@@ -124,7 +163,12 @@ em {
 
 .icon-btn:hover {
   opacity: 1;
-  color: rgb(13 148 136); /* teal-600 */
+  color: var(--accent);
+}
+
+/* naive-ui has one thumb color for both states: dark only on the accent rail */
+.n-switch.n-switch--active .n-switch__rail .n-switch__button {
+  background-color: var(--bg);
 }
 
 .n-drawer-mask {

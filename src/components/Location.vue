@@ -94,6 +94,6 @@ const selectLocation = (connection: HistoryEntry) => {
 
 <style scoped>
 p {
-  color: var(--light-grey);
+  color: var(--text);
 }
 </style>

@@ -68,7 +68,10 @@ watchEffect(() => {
     <TitleCategory v-if="!isAboutPage && !isExtensionPage" title="Proxies" class="ml-3 mb-2" />
   </div>
   <n-card v-if="isGranted" :bordered="false" class="mb-2">
-    <div v-if="!isAboutPage && !isExtensionPage" class="border-[#354f6b] border-b-1 mb-3 pb-3">
+    <div
+      v-if="!isAboutPage && !isExtensionPage"
+      class="border-[var(--border)] border-b-1 mb-3 pb-3"
+    >
       <div
         class="flex justify-between cursor-pointer"
         @click="showDetailsCurrentDomain = !showDetailsCurrentDomain"
@@ -144,6 +147,7 @@ watchEffect(() => {
             />
             <Button
               v-else
+              color="white"
               size="small"
               class="flex items-center justify-center"
               @click="neverProxyHost(currentEffectiveProxyHost)"
@@ -155,7 +159,7 @@ watchEffect(() => {
       </n-collapse-transition>
     </div>
 
-    <div class="border-[#354f6b] border-b-1 mb-3 pb-3">
+    <div class="border-[var(--border)] border-b-1 mb-3 pb-3">
       <div
         class="flex justify-between cursor-pointer"
         @click="showDetailsAllWebsites = !showDetailsAllWebsites"

@@ -90,7 +90,7 @@ const importSettings = async () => {
     max-height: 300px;
     overflow: auto;
     font-size: small;
-    background-color: var(--dark-blue);
+    background-color: var(--bg);
     padding: 0.5rem;
   }
 }

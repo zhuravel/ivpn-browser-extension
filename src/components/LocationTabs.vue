@@ -10,10 +10,10 @@ import type { HistoryEntry } from '@/composables/useProxyHistory/HistoryEntries.
 
 type TabsThemeOverrides = NonNullable<TabsProps['themeOverrides']>;
 const tabsThemeOverrides: TabsThemeOverrides = {
-  barColor: '#fff',
-  tabTextColorActiveLine: '#fff',
-  tabTextColorHoverLine: '#fff',
-  tabTextColorLine: 'var(--light-grey)',
+  barColor: 'var(--text-strong)',
+  tabTextColorActiveLine: 'var(--text-strong)',
+  tabTextColorHoverLine: 'var(--text-strong)',
+  tabTextColorLine: 'var(--text-muted)',
 };
 
 defineProps<{ selectLocation: (connection: HistoryEntry) => void }>();
@@ -44,7 +44,7 @@ const { mostRecent, clearHistory } = useProxyHistory();
 
 <style scoped>
 .tabs-card {
-  background: rgb(41 77 115 / 50%);
+  background: var(--card);
   padding: 0 24px 20px;
   border-radius: 3px;
 }

@@ -29,7 +29,7 @@ const headingClass = computed(() => {
 <template>
   <component
     :is="headingTag"
-    :class="`font-semibold ${headingClass} text-gray-200`"
+    :class="`font-semibold ${headingClass} text-[var(--text-strong)]`"
     :title="titleAttr || undefined"
   >
     {{ title }}

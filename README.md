@@ -75,7 +75,7 @@ The extension does not connect or disconnect the VPN. The IVPN app does that.
 The extension is submitted to the Firefox add-on store and waits for Mozilla's review. Until it is
 there, Firefox can load it until the next restart:
 
-1. Download `ivpn-browser-extension-0.1.0-unsigned.xpi` from the
+1. Download `ivpn-browser-extension-0.1.1-unsigned.xpi` from the
    [latest release](https://github.com/zhuravel/ivpn-browser-extension/releases/latest).
 2. Open `about:debugging` and select **This Firefox**.
 3. Click **Load Temporary Add-on** and choose the file.

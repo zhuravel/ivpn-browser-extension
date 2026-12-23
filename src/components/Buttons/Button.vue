@@ -49,16 +49,9 @@ const classes = computed(() => {
 
 <style scoped>
 .btn {
-  --green: #44ad4de6;
-  --green-hover: #44ad4dff;
-  --red: #e34039e6;
-  --red-hover: #e34039ff;
-  --blue: rgb(41 77 115 / 90%);
-  --blue-hover: rgb(41 77 115 / 100%);
-
-  background-color: var(--blue);
+  background-color: var(--accent);
   padding: 0.5rem 1rem;
-  color: #fff;
+  color: var(--bg);
   border-radius: 0.25rem;
 }
 
@@ -67,9 +60,14 @@ const classes = computed(() => {
   outline: none;
 }
 
+.btn:focus-visible {
+  outline: 2px solid var(--accent-light);
+  outline-offset: 2px;
+}
+
 .btn:not(:disabled):focus,
 .btn:not(:disabled):hover {
-  background-color: var(--blue-hover);
+  background-color: var(--accent-hover);
 }
 
 .n-button-group .btn:not(:first-child) {
@@ -86,22 +84,35 @@ const classes = computed(() => {
   border-radius: 0;
 }
 
+/* Neutral */
+.bg-white {
+  background-color: var(--surface-hover);
+  color: var(--text);
+}
+
+.bg-white:not(:disabled):focus,
+.bg-white:not(:disabled):hover {
+  background-color: var(--surface-active);
+}
+
 .bg-success {
-  background-color: var(--green);
+  background-color: var(--success);
+  color: var(--bg);
 }
 
 .bg-error {
-  background-color: var(--red);
+  background-color: var(--error);
+  color: var(--bg);
 }
 
 .bg-success:not(:disabled):focus,
 .bg-success:not(:disabled):hover {
-  background-color: var(--green-hover);
+  background-color: var(--success-hover);
 }
 
 .bg-error:not(:disabled):focus,
 .bg-error:not(:disabled):hover {
-  background-color: var(--red-hover);
+  background-color: var(--error-hover);
 }
 
 .btn-small {
