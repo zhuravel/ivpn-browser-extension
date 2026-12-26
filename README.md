@@ -10,6 +10,7 @@
 
 <p align="center">
   <a href="https://github.com/zhuravel/ivpn-browser-extension/actions/workflows/ci.yml"><img src="https://github.com/zhuravel/ivpn-browser-extension/actions/workflows/ci.yml/badge.svg?branch=ivpn" alt="CI"></a>
+  <a href="https://addons.mozilla.org/firefox/addon/ivpn-proxy/"><img src="https://img.shields.io/amo/v/ivpn-proxy?label=Firefox%20Add-ons" alt="Version on Firefox Add-ons"></a>
   <img src="https://img.shields.io/badge/Firefox-140%2B-orange" alt="Firefox 140 or later">
   <img src="https://img.shields.io/badge/license-GPL--3.0--or--later-blue" alt="License: GPL 3.0 or later">
   <img src="https://img.shields.io/badge/status-unofficial-lightgrey" alt="Unofficial">
@@ -72,18 +73,12 @@ The extension does not connect or disconnect the VPN. The IVPN app does that.
 
 ## Install
 
-The extension is submitted to the Firefox add-on store and waits for Mozilla's review. Until it is
-there, Firefox can load it until the next restart:
+[**Install from Firefox Add-ons**](https://addons.mozilla.org/firefox/addon/ivpn-proxy/)
 
-1. Download `ivpn-browser-extension-0.1.1-unsigned.xpi` from the
-   [latest release](https://github.com/zhuravel/ivpn-browser-extension/releases/latest).
-2. Open `about:debugging` and select **This Firefox**.
-3. Click **Load Temporary Add-on** and choose the file.
+Firefox installs new versions by itself.
 
-When Firefox closes, it removes a temporary add-on. Normal Firefox does not keep an add-on that
-Mozilla has not signed.
-
-To build the file yourself, see [Development](#development).
+If you loaded an earlier copy through `about:debugging`, install the extension from Firefox Add-ons
+and restart Firefox. The store version then replaces the temporary copy and keeps your settings.
 
 ## Use
 
@@ -151,7 +146,8 @@ npm run build
 ```
 
 The build is in `extension/`. To try it, load `extension/manifest.json` as a temporary add-on on
-`about:debugging`. `npm run pack:xpi` packs the folder into one `.xpi` file.
+`about:debugging`. Firefox removes a temporary add-on when it closes. `npm run pack:xpi` packs the
+folder into one unsigned `.xpi` file, which can be loaded the same way.
 
 ### Branches and syncing with upstream
 
